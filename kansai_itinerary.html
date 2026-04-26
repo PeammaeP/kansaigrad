@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1F2D5C">
+<title>Kansai Itinerary · 20–26 May · 5 Travellers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" crossorigin="anonymous">
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   PALETTE — matches the docx editorial system
+   ─────────────────────────────────────────────────────────────────── */
+:root {
+  --ivory: #FBF6E9;
+  --ivory-dark: #F2EAD3;
+  --cream: #F8F0DD;
+  --indigo: #1F2D5C;
+  --indigo-lt: #3D4F8C;
+  --indigo-faint: #E8ECF5;
+  --matcha: #6B8E4E;
+  --matcha-lt: #C8D5B4;
+  --matcha-faint: #EFF3E5;
+  --vermilion: #B83A2B;
+  --vermilion-lt: #F4DDD9;
+  --gold: #B8924C;
+  --gold-lt: #E8D9B0;
+  --gold-faint: #F5EDD9;
+  --charcoal: #2A2A2A;
+  --graphite: #555555;
+  --pale-grey: #EDE7D8;
+  --border-soft: #C9BFA8;
+  --white: #FFFFFF;
+
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--charcoal);
+  background: var(--ivory);
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(184, 146, 76, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(107, 142, 78, 0.05) 0%, transparent 50%);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: var(--indigo); text-decoration: none; border-bottom: 1px solid rgba(31, 45, 92, 0.2); transition: border-color 0.2s; }
+a:hover { border-bottom-color: var(--indigo); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   HEADER — sticky brand bar with day chips
+   ─────────────────────────────────────────────────────────────────── */
+.brand-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--indigo);
+  color: var(--white);
+  padding: 14px 0 0;
+  box-shadow: 0 2px 8px rgba(31, 45, 92, 0.12);
+}
+
+.brand-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.brand-mark .title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+}
+
+.brand-mark .subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--gold-lt);
+  font-weight: 400;
+}
+
+.brand-meta {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--gold-lt);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.tab-bar::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 20px;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.tab-btn:hover { color: rgba(255, 255, 255, 0.92); }
+
+.tab-btn.active {
+  color: var(--white);
+  border-bottom-color: var(--gold);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LAYOUT
+   ─────────────────────────────────────────────────────────────────── */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fade 0.25s ease; }
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   COVER / HOME PANEL
+   ─────────────────────────────────────────────────────────────────── */
+.cover {
+  text-align: center;
+  padding: 24px 16px 40px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 32px;
+}
+
+.cover .kicker {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.cover h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(54px, 10vw, 92px);
+  color: var(--indigo);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.cover .lede {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 3vw, 28px);
+  color: var(--charcoal);
+  margin-bottom: 6px;
+}
+
+.cover .city-line {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--matcha);
+  font-size: clamp(18px, 2.4vw, 22px);
+  margin-top: 18px;
+}
+
+.cover .date-line {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--graphite);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.cover .summary {
+  max-width: 640px;
+  margin: 28px auto 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--graphite);
+}
+
+.cover .meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+
+.meta-pill {
+  background: var(--gold-faint);
+  border-left: 3px solid var(--gold);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--charcoal);
+}
+
+.meta-pill .label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.meta-pill .value {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--indigo);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SECTION HEADINGS
+   ─────────────────────────────────────────────────────────────────── */
+.section-h {
+  margin-bottom: 22px;
+}
+
+.section-h .kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.section-h h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 30px;
+  color: var(--indigo);
+  letter-spacing: -0.01em;
+}
+
+.section-h .rule {
+  display: block;
+  height: 3px;
+  width: 60px;
+  background: var(--gold);
+  margin-top: 14px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TIMELINE TAB
+   ─────────────────────────────────────────────────────────────────── */
+.day-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.day-chip {
+  flex: 0 0 auto;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: left;
+  font-family: var(--font-sans);
+  min-width: 110px;
+}
+
+.day-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.day-chip.active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: var(--white);
+}
+
+.day-chip .num {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.day-chip.active .num { color: var(--gold-lt); }
+
+.day-chip .city {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--indigo);
+  margin-bottom: 2px;
+}
+
+.day-chip.active .city { color: var(--white); }
+
+.day-chip .dt {
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.day-chip.active .dt { color: rgba(255, 255, 255, 0.7); }
+
+/* DAY HEADER BANNER */
+.day-banner {
+  background: var(--indigo);
+  color: var(--white);
+  padding: 28px 28px 30px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 18px;
+}
+
+.day-banner .meta {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--gold-lt);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.day-banner h1 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 44px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.day-banner .theme {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--gold-lt);
+  line-height: 1.5;
+}
+
+/* DAY STAT STRIP */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.stat-cell {
+  background: var(--ivory-dark);
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+}
+
+.stat-cell .label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--indigo);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.stat-cell .value {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--charcoal);
+}
+
+@media (max-width: 720px) {
+  .stat-strip { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* DAY INTRO */
+.day-intro {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--graphite);
+  line-height: 1.7;
+  margin-bottom: 28px;
+  padding: 0 4px;
+}
+
+/* SECTION SUB-HEADING (within a day) */
+.sub-h {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--matcha);
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-h::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: var(--matcha);
+}
+
+/* TIMELINE FLOW BLOCKS */
+.flow-list { display: flex; flex-direction: column; gap: 0; }
+
+.flow-item {
+  border-left: 3px solid var(--border-soft);
+  padding: 0 0 0 22px;
+  margin-left: 8px;
+  position: relative;
+  transition: border-color 0.2s;
+}
+
+.flow-item:hover { border-left-color: var(--gold); }
+.flow-item.must-priority { border-left-color: var(--vermilion); }
+.flow-item.nice-priority { border-left-color: var(--gold); }
+.flow-item.skip-priority { border-left-color: var(--graphite); }
+
+.flow-item::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--gold);
+}
+
+.flow-item.must-priority::before { border-color: var(--vermilion); background: var(--vermilion); }
+
+.flow-item-head {
+  cursor: pointer;
+  padding: 16px 0 14px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flow-item-head .time {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: var(--gold);
+  text-transform: uppercase;
+  flex-shrink: 0;
+  min-width: 110px;
+}
+
+.flow-item-head .place {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--indigo);
+  flex: 1;
+  min-width: 200px;
+}
+
+.flow-item-head .area {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--graphite);
+  margin-right: 6px;
+}
+
+.priority-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.priority-must { background: var(--vermilion-lt); color: var(--vermilion); }
+.priority-nice { background: var(--gold-faint); color: var(--gold); }
+.priority-skip { background: var(--pale-grey); color: var(--graphite); }
+
+.flow-item-body {
+  padding: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--charcoal);
+  display: none;
+}
+
+.flow-item.expanded .flow-item-body { display: block; }
+
+.flow-item-body p { margin-bottom: 10px; }
+
+.flow-item-body .reservation {
+  background: var(--vermilion-lt);
+  border-left: 3px solid var(--vermilion);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--vermilion);
+  margin-top: 8px;
+}
+
+.expand-arrow {
+  margin-left: auto;
+  color: var(--graphite);
+  font-size: 14px;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.flow-item.expanded .expand-arrow { transform: rotate(90deg); }
+
+/* CALLOUT CARDS (rain backup, priority, group note, pass decision) */
+.callout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+@media (max-width: 720px) {
+  .callout-grid { grid-template-columns: 1fr; }
+}
+
+.callout {
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  border-left: 4px solid;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.callout.gold { background: var(--gold-faint); border-left-color: var(--gold); }
+.callout.matcha { background: var(--matcha-faint); border-left-color: var(--matcha); }
+.callout.vermilion { background: var(--vermilion-lt); border-left-color: var(--vermilion); }
+.callout.indigo { background: var(--indigo-faint); border-left-color: var(--indigo); }
+.callout.cream { background: var(--cream); border-left-color: var(--gold); }
+
+.callout .label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.callout.gold .label { color: var(--gold); }
+.callout.matcha .label { color: var(--matcha); }
+.callout.vermilion .label { color: var(--vermilion); }
+.callout.indigo .label { color: var(--indigo); }
+.callout.cream .label { color: var(--gold); }
+
+.callout h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--indigo);
+  margin-bottom: 8px;
+}
+
+.callout p { margin-bottom: 6px; color: var(--charcoal); }
+.callout p:last-child { margin-bottom: 0; }
+.callout strong { color: var(--vermilion); font-weight: 600; }
+.callout.matcha strong { color: var(--matcha); }
+.callout.gold strong { color: var(--gold); }
+
+/* TRANSPORT TABLE */
+.transport-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 18px;
+  background: var(--white);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+}
+
+.transport-table thead {
+  background: var(--indigo);
+  color: var(--white);
+}
+
+.transport-table th {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.transport-table td {
+  padding: 12px 14px;
+  font-size: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.transport-table tbody tr:nth-child(odd) { background: var(--ivory); }
+.transport-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .transport-table { font-size: 13px; }
+  .transport-table th, .transport-table td { padding: 9px 8px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MAP TAB
+   ─────────────────────────────────────────────────────────────────── */
+.map-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 14px;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-group .label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--graphite);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.filter-btn {
+  background: var(--ivory);
+  border: 1px solid var(--border-soft);
+  color: var(--charcoal);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-btn:hover { border-color: var(--gold); }
+.filter-btn.active { background: var(--indigo); border-color: var(--indigo); color: var(--white); }
+
+#map {
+  height: 70vh;
+  min-height: 480px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-soft);
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md);
+  background: var(--white);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  min-width: 220px;
+}
+
+.leaflet-popup-content .popup-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--indigo);
+  margin-bottom: 4px;
+}
+
+.leaflet-popup-content .popup-meta {
+  font-size: 11px;
+  color: var(--graphite);
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.leaflet-popup-content .popup-day-tag {
+  display: inline-block;
+  background: var(--gold-faint);
+  color: var(--gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+
+.leaflet-popup-content .popup-note { color: var(--charcoal); margin-bottom: 6px; }
+.leaflet-popup-content .popup-price { font-weight: 500; color: var(--indigo); }
+
+.map-legend {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  z-index: 1000;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.map-legend .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+/* Custom Leaflet markers */
+.kansai-marker {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2.5px solid var(--white);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--white);
+  font-family: var(--font-sans);
+}
+
+.cat-temple { background: var(--matcha); }
+.cat-restaurant { background: var(--vermilion); }
+.cat-shop { background: var(--gold); }
+.cat-viewpoint { background: var(--indigo); }
+.cat-neighborhood { background: var(--graphite); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   DIRECTORY TAB
+   ─────────────────────────────────────────────────────────────────── */
+.dir-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 720px) {
+  .dir-controls { grid-template-columns: 2fr 1fr 1fr 1fr; align-items: center; }
+}
+
+.search-input {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--ivory);
+  color: var(--charcoal);
+  width: 100%;
+}
+
+.search-input:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+
+.dir-select {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--ivory);
+  color: var(--charcoal);
+  cursor: pointer;
+  width: 100%;
+}
+
+.dir-results-meta {
+  font-size: 13px;
+  color: var(--graphite);
+  margin-bottom: 14px;
+}
+
+.dir-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.place-card {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.18s;
+  border-left: 4px solid var(--border-soft);
+}
+
+.place-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(31, 45, 92, 0.08);
+}
+
+.place-card.cat-temple { border-left-color: var(--matcha); }
+.place-card.cat-restaurant { border-left-color: var(--vermilion); }
+.place-card.cat-shop { border-left-color: var(--gold); }
+.place-card.cat-viewpoint { border-left-color: var(--indigo); }
+.place-card.cat-neighborhood { border-left-color: var(--graphite); }
+
+.place-card .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.place-card .name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--indigo);
+  line-height: 1.3;
+  flex: 1;
+}
+
+.place-card .day-pill {
+  flex-shrink: 0;
+  background: var(--indigo);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.place-card .meta {
+  font-size: 12px;
+  color: var(--graphite);
+  margin-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.place-card .meta .sep { color: var(--border-soft); }
+.place-card .meta .price { color: var(--matcha); font-weight: 600; }
+
+.place-card .note {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--charcoal);
+  margin-bottom: 12px;
+}
+
+.place-card .footer {
+  margin-top: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.place-card .footer a {
+  color: var(--indigo);
+  border: 1px solid var(--indigo-faint);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+}
+
+.place-card .footer a:hover { background: var(--indigo-faint); border-color: var(--indigo); }
+
+.place-card .cat-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  background: var(--ivory-dark);
+  color: var(--graphite);
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BUDGET TAB
+   ─────────────────────────────────────────────────────────────────── */
+.budget-toggles {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.budget-toggle-group {
+  display: inline-flex;
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  padding: 3px;
+}
+
+.budget-toggle-btn {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--charcoal);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s;
+}
+
+.budget-toggle-btn.active { background: var(--indigo); color: var(--white); }
+
+.budget-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+@media (min-width: 720px) {
+  .budget-summary { grid-template-columns: repeat(4, 1fr); }
+}
+
+.budget-card {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  border-top: 4px solid var(--gold);
+}
+
+.budget-card .label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.budget-card .value {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 26px;
+  color: var(--indigo);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-card .sub {
+  font-size: 12px;
+  color: var(--graphite);
+}
+
+.budget-card.total { border-top-color: var(--matcha); }
+.budget-card.total .label { color: var(--matcha); }
+
+/* Budget breakdown bars */
+.budget-breakdown {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.budget-breakdown h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--indigo);
+  margin-bottom: 16px;
+}
+
+.bar-row {
+  margin-bottom: 14px;
+}
+
+.bar-row:last-child { margin-bottom: 0; }
+
+.bar-row .bar-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.bar-row .bar-head .cat { color: var(--charcoal); }
+.bar-row .bar-head .val { color: var(--indigo); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.bar-track {
+  height: 8px;
+  background: var(--ivory-dark);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.bar-fill.transport { background: var(--indigo); }
+.bar-fill.meals { background: var(--vermilion); }
+.bar-fill.attractions { background: var(--matcha); }
+.bar-fill.shopping { background: var(--gold); }
+
+.bar-row .note {
+  font-size: 12px;
+  color: var(--graphite);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Daily transport breakdown table */
+.daily-transport {
+  background: var(--white);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.daily-transport h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--indigo);
+  padding: 18px 22px 0;
+  margin-bottom: 12px;
+}
+
+.daily-transport table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.daily-transport th {
+  text-align: left;
+  padding: 10px 22px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--graphite);
+  text-transform: uppercase;
+  font-weight: 600;
+  background: var(--ivory);
+}
+
+.daily-transport td {
+  padding: 11px 22px;
+  font-size: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.daily-transport tr.total td {
+  background: var(--matcha-faint);
+  font-weight: 600;
+  color: var(--matcha);
+  font-family: var(--font-serif);
+}
+
+.daily-transport .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* THB conversion line */
+.thb-line {
+  font-size: 13px;
+  color: var(--graphite);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FOOTER
+   ─────────────────────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border-soft);
+  padding: 32px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--graphite);
+  font-style: italic;
+  margin-top: 40px;
+}
+
+footer .gold-rule {
+  display: inline-block;
+  width: 40px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0 12px;
+  vertical-align: middle;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE TWEAKS
+   ─────────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .container { padding: 20px 14px 60px; }
+  .day-banner { padding: 22px 18px; border-radius: var(--radius-md); }
+  .day-banner h1 { font-size: 34px; }
+  .flow-item-head { gap: 6px; }
+  .flow-item-head .time { min-width: 100px; font-size: 11px; }
+  .flow-item-head .place { font-size: 16px; }
+  .brand-mark .title { font-size: 18px; }
+  .brand-mark .subtitle { display: none; }
+  .tab-btn { padding: 10px 14px; font-size: 13px; }
+}
+
+/* Print-friendly */
+@media print {
+  .brand-bar, .tab-bar, .day-nav, .map-controls, .filter-btn, .dir-controls, .budget-toggles { display: none; }
+  body { background: white; }
+  .tab-panel { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════════════════════════════════════════════
+     STICKY HEADER
+     ═════════════════════════════════════════════════════════════════ -->
+<header class="brand-bar">
+  <div class="brand-inner">
+    <div class="brand-mark">
+      <span class="title">Kansai</span>
+      <span class="subtitle">Osaka · Nara · Kyoto</span>
+    </div>
+    <div class="brand-meta">20 — 26 May · 5 travellers</div>
+  </div>
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="home" role="tab">Home</button>
+    <button class="tab-btn" data-tab="timeline" role="tab">Timeline</button>
+    <button class="tab-btn" data-tab="map" role="tab">Map</button>
+    <button class="tab-btn" data-tab="directory" role="tab">Directory</button>
+    <button class="tab-btn" data-tab="budget" role="tab">Budget</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- HOME PANEL -->
+  <section class="tab-panel active" id="panel-home">
+    <div class="cover">
+      <div class="kicker">Private concierge itinerary</div>
+      <h1>Kansai</h1>
+      <div class="lede">Trip itinerary</div>
+      <div class="city-line">Osaka · Nara · Kyoto</div>
+      <div class="date-line">20 — 26 May 2026</div>
+      <div class="meta-pills">
+        <div class="meta-pill"><span class="label">Travellers</span><span class="value">5</span></div>
+        <div class="meta-pill"><span class="label">Base</span><span class="value">Tennoji, Osaka</span></div>
+        <div class="meta-pill"><span class="label">Style</span><span class="value">Food-first · Vintage</span></div>
+      </div>
+      <p class="summary" id="trip-concept"></p>
+    </div>
+
+    <div class="section-h">
+      <div class="kicker">At a glance</div>
+      <h2>Seven days of Kansai</h2>
+      <span class="rule"></span>
+    </div>
+
+    <div class="dir-grid" id="day-overview-grid"></div>
+
+    <div style="margin-top: 36px;">
+      <div class="callout vermilion">
+        <div class="label">⚠ Critical 2024–2026 changes</div>
+        <p><strong>Yaekatsu kushikatsu</strong> closed 3rd Wed and Thu — May 20 IS the 3rd Wed, verify by phone.</p>
+        <p><strong>Gion private alleys</strong> — ¥10,000 fine since Apr 2024. Hanamikoji main street is fine.</p>
+        <p><strong>Nishiki Market</strong> — eating while walking no longer permitted; eat in front of stall.</p>
+        <p><strong>Kofuku-ji 5-storey pagoda</strong> scaffolded for restoration through Mar 2034.</p>
+        <p><strong>Kansai Thru Pass</strong> rebranded "Kansai Railway Pass Lite" Apr 2026 — Kyoto Subway no longer covered.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE PANEL -->
+  <section class="tab-panel" id="panel-timeline">
+    <div class="day-nav" id="day-nav"></div>
+    <div id="day-content"></div>
+  </section>
+
+  <!-- MAP PANEL -->
+  <section class="tab-panel" id="panel-map">
+    <div class="map-controls">
+      <div class="filter-group" id="map-day-filters">
+        <span class="label">Day</span>
+      </div>
+      <div class="filter-group" id="map-cat-filters">
+        <span class="label">Type</span>
+      </div>
+    </div>
+    <div style="position: relative;">
+      <div id="map" role="application" aria-label="Map of all itinerary places in Kansai"></div>
+      <div class="map-legend">
+        <div class="legend-item"><span class="legend-dot" style="background: var(--matcha);"></span>Temple</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--vermilion);"></span>Restaurant</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--gold);"></span>Shop</div>
+        <div class="legend-item"><span class="legend-dot" style="background: var(--indigo);"></span>Viewpoint</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIRECTORY PANEL -->
+  <section class="tab-panel" id="panel-directory">
+    <div class="dir-controls">
+      <input type="search" class="search-input" id="dir-search" placeholder="Search restaurants, shops, temples...">
+      <select class="dir-select" id="dir-city">
+        <option value="">All cities</option>
+        <option value="Osaka">Osaka</option>
+        <option value="Nara">Nara</option>
+        <option value="Kyoto">Kyoto</option>
+      </select>
+      <select class="dir-select" id="dir-cat">
+        <option value="">All types</option>
+        <option value="restaurant">Restaurants</option>
+        <option value="shop">Shops</option>
+        <option value="temple">Temples & Gardens</option>
+        <option value="viewpoint">Viewpoints</option>
+        <option value="neighborhood">Neighborhoods</option>
+      </select>
+      <select class="dir-select" id="dir-priority">
+        <option value="">All priorities</option>
+        <option value="must">Must-go only</option>
+        <option value="nice">Nice-to-have</option>
+      </select>
+    </div>
+    <div class="dir-results-meta" id="dir-meta"></div>
+    <div class="dir-grid" id="dir-grid"></div>
+  </section>
+
+  <!-- BUDGET PANEL -->
+  <section class="tab-panel" id="panel-budget">
+    <div class="budget-toggles">
+      <div class="budget-toggle-group" id="tier-toggle">
+        <button class="budget-toggle-btn active" data-tier="conservative">Conservative</button>
+        <button class="budget-toggle-btn" data-tier="comfortable">Comfortable</button>
+      </div>
+      <div class="budget-toggle-group" id="scope-toggle">
+        <button class="budget-toggle-btn active" data-scope="person">Per person</button>
+        <button class="budget-toggle-btn" data-scope="group">Group of 5</button>
+      </div>
+    </div>
+
+    <div class="budget-summary" id="budget-summary"></div>
+
+    <div class="budget-breakdown" id="budget-breakdown"></div>
+
+    <div class="daily-transport" id="daily-transport"></div>
+
+    <div style="margin-top: 26px;">
+      <div class="callout gold">
+        <div class="label">💴 Emergency buffer & exchange notes</div>
+        <p>Add ¥10,000–15,000 cash per person per day buffer for unexpected costs.</p>
+        <p>Conversion at ~1 JPY = 0.20 THB (verified mid-Apr 2026 — recheck before departure).</p>
+        <p>Many Kyoto kissaten and small kaiseki are CASH ONLY. Bring ¥30,000 cash per person minimum.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Verified field guide
+  <span class="gold-rule"></span>
+  Mobile-readable
+  <span class="gold-rule"></span>
+  Last updated 25 April 2026
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" crossorigin="anonymous"></script>
+<script>
+// Kansai Itinerary Data — 5 travellers, 19-26 May 2026, Tennoji-based
+// Coordinates verified from Google Maps / official tourism sites
+// All facts derived from /home/claude/kansai/build.js (deep-research-verified)
+
+const TRIP = {
+  title: "Kansai Itinerary",
+  subtitle: "Osaka · Nara · Kyoto",
+  dates: "20 — 26 May",
+  travellers: 5,
+  base: "Tennoji, Osaka",
+  concept: "Seven days that begin in the Osaka neighbourhood you'll come to know by footfall, push north into Nara's quiet park morning, settle for three days into Kyoto's slow-moving alleys and tea-houses, and close with one last loud evening of takoyaki and vintage in Amerikamura.",
+};
+
+// ─────────────────────────────────────────────────────────────────────
+// DAYS — Day-by-day timeline data
+// ─────────────────────────────────────────────────────────────────────
+const DAYS = [
+  {
+    num: 1, date: "20 May", weekday: "Wed", city: "Osaka",
+    theme: "Easy local orientation — Tennoji to Shinsekai to Dotonbori",
+    base: "Walk + Midosuji",
+    transportShort: "ICOCA pay-go",
+    walking: "~6 km · Easy",
+    dailyCostPP: "¥4,800",
+    intro: "A deliberately light first day: settle in around Tennoji, knock out the temple-and-tower neighbourhood, eat your first proper kushikatsu in the alley that invented it, and make a soft first contact with Dotonbori. Save the big shopping push for Day 6.",
+    flow: [
+      { time: "08:30 – 11:30", place: "The Elk → Shitennoji Temple", area: "Q's Mall · Tennoji", priority: "must",
+        body: "Soft-start breakfast at The Elk in Q's Mall (fluffy pancakes, eggs Benedict, ¥1,500–2,500). Walk 10 min east to Shitennoji — Japan's oldest officially-administered Buddhist temple, founded 593 CE. Main hall ¥500, garden ¥300, hours 8:30–16:30 (Apr–Sep). The five-storey pagoda is the visual signature.",
+        reservation: "Walk-in. Bring small change for temple fees." },
+      { time: "11:30 – 14:00", place: "Shinsekai · Yaekatsu kushikatsu", area: "Jan-Jan Yokocho", priority: "must",
+        body: "Walk 10 min south to Shinsekai. Lunch at Yaekatsu — locals' kushikatsu favourite, panko coarser than the more famous Daruma next door, ¥2,000/pp. Skewers deep-fried to order; double-dip the sauce is forbidden.",
+        reservation: "⚠ Closed Thu AND 3rd Wed. May 20 IS the 3rd Wed of May 2026 — verify by phone same morning, swap to Kushikatsu Daruma Tsutenkaku-ten next door if closed." },
+      { time: "14:00 – 17:00", place: "Tsutenkaku → Abeno Harukas 300", area: "Shinsekai · Abeno", priority: "nice",
+        body: "Tsutenkaku Tower (¥900, 10–20:00) for retro-Showa city view. Walk back south to Abeno Harukas — Japan's tallest skyscraper at 300 m. 60th-floor observatory (¥2,000, 9–22:00) gives a 360° sweep all the way to Awaji Island on a clear evening." },
+      { time: "17:00 – 19:00", place: "Tomoyasu Seisakusho coffee", area: "Abeno", priority: "skip",
+        body: "3 min from Abeno Station, neighbourhood roastery stays open until 25:00. Reset feet. Coffee ¥600–900." },
+      { time: "19:00 – 22:00", place: "Dotonbori first-look · Kinryu Ramen", area: "Namba", priority: "nice",
+        body: "Midosuji metro one stop to Namba (¥230). Glico sign, Ebisubashi Bridge, Kani Doraku crab. Late dinner at Kinryu Ramen on Dotonbori — open 24/7, ¥800–1,200, the green-dragon storefront with self-serve kimchi." },
+    ],
+    transport: [
+      { from: "Tennoji home → Shitennoji", line: "Walk", time: "10 min", fare: 0, fareGroup: 0 },
+      { from: "Shitennoji → Shinsekai", line: "Walk", time: "10 min", fare: 0, fareGroup: 0 },
+      { from: "Shinsekai → Namba", line: "Midosuji subway", time: "6 min", fare: 190, fareGroup: 950 },
+      { from: "Namba → Tennoji", line: "Midosuji subway", time: "6 min", fare: 230, fareGroup: 1150 },
+    ],
+    passDecision: {
+      headline: "ICOCA pay-as-you-go. Skip all day passes today.",
+      reason: "Walking-heavy day with only two metro hops totalling ¥420 per person. Enjoy Eco Card breaks even at 4+ rides — you're at 2."
+    },
+    rainBackup: "Abeno Harukas observatory + Q's Mall + Harukas Dining covers an entire wet day under one indoor roof.",
+    priority: {
+      must: "Shitennoji + Shinsekai/Yaekatsu + Harukas 300",
+      nice: "Tsutenkaku Tower + first Dotonbori glimpse",
+      skip: "Second metro hop if jet-lagged — collapse early at Tennoji.",
+    },
+    groupNote: "Yaekatsu's counter is small — split 2+3 to be seated faster. Bring all 5 ICOCA cards charged with ¥3,000 each before leaving the homestay.",
+  },
+  {
+    num: 2, date: "21 May", weekday: "Thu", city: "Nara",
+    theme: "Sacred deer, Great Buddha, and the quiet machiya streets of Naramachi",
+    base: "JR Yamatoji Rapid",
+    transportShort: "ICOCA · ¥1,020 RT",
+    walking: "~7 km · Moderate",
+    dailyCostPP: "¥6,500",
+    intro: "A weekday in Nara post-Golden Week is one of the calmest combinations in the late-spring calendar. JR Yamatoji Rapid direct from Tennoji beats Kintetsu via Namba on price, time, and transfers.",
+    flow: [
+      { time: "07:35 – 08:25", place: "Tennoji → JR Nara", area: "JR · Sanjo-dori", priority: "must",
+        body: "Depart Tennoji 07:35 on Yamatoji Rapid (¥510, ~33 min). Arrive 08:10. Walk 15 min east on Sanjo-dori — also where Nakatanidou's mochi shop is (save it for the afternoon return)." },
+      { time: "08:30 – 10:30", place: "Kofuku-ji · National Treasure Hall", area: "Nara Park · west", priority: "must",
+        body: "National Treasure Hall (¥900) houses the famous Ashura statue — three-faced, six-armed, Heian-era; one of Japan's most beloved Buddhist sculptures. ⚠ The iconic 5-storey pagoda is scaffolded for restoration through Mar 2034." },
+      { time: "10:30 – 11:45", place: "Yoshikien + Isuien Gardens", area: "Nara Park", priority: "nice",
+        body: "Two adjacent strolling gardens often missed by day-trippers. Yoshikien is ¥250 — FREE for foreign passport holders (verified late 2025; bring all 5 passports). Isuien is ¥1,200 with its borrowed-scenery view of Todai-ji's Nandaimon gate." },
+      { time: "11:45 – 13:00", place: "Todai-ji · Daibutsuden", area: "Nara Park · north", priority: "must",
+        body: "The bronze Great Buddha (¥800, opens 7:30). The Daibutsuden building is itself the largest wooden structure in the world. Free walk up to Nigatsu-do for hilltop views over the park afterwards." },
+      { time: "13:00 – 14:30", place: "Shizuka Koen-ten · kamameshi", area: "Nara Park edge", priority: "must",
+        body: "Signature 7-ingredient kamameshi (clay-pot rice). ¥1,500–2,200. Long lines but worth it — split the group while one queues. Backup: Hiraso for kakinoha-zushi set in Naramachi.",
+        reservation: "Walk-in queue 30–60 min at peak." },
+      { time: "14:30 – 16:30", place: "Kasuga Taisha + Mt Wakakusa", area: "Nara Park · east", priority: "nice",
+        body: "Walk through the lantern-lined sacred forest path to Kasuga Taisha (free outer grounds; ¥700 for the inner cloister bronze-lantern hall). Tea + warabi-mochi at Mizuya Chaya. Optional 20-min climb of Mt Wakakusa first plateau (¥150) for the deer-and-rooftops view." },
+      { time: "16:30 – 18:35", place: "Naramachi → Nakatanidou → JR back", area: "Naramachi · Sanjo-dori", priority: "must",
+        body: "Edo-era machiya merchant quarter. Then Nakatanidou for fresh-pounded yomogi mochi (¥200/piece, cash only) — try to catch the famous high-speed mochi-pounding demo (last shows ~3 PM). Pick up Tanaka kakinoha-zushi takeaway at JR Nara for the train. Yamatoji Rapid back, arrive Tennoji 18:35." },
+    ],
+    transport: [
+      { from: "Tennoji → JR Nara", line: "JR Yamatoji Rapid", time: "33 min", fare: 510, fareGroup: 2550 },
+      { from: "Optional: JR Nara → Daibutsuden-mae", line: "Nara loop bus #2", time: "7 min", fare: 210, fareGroup: 1050 },
+      { from: "JR Nara → Tennoji", line: "JR Yamatoji Rapid", time: "33 min", fare: 510, fareGroup: 2550 },
+    ],
+    passDecision: {
+      headline: "ICOCA on JR Yamatoji Rapid — skip Kintetsu Rail Pass.",
+      reason: "JR Tennoji↔Nara round-trip is ¥1,020/pp. The Kintetsu Rail Pass 1-day is ¥1,900/pp and routes via Namba (extra transfers). Even with a Nara loop bus, total stays under ¥1,250/pp — well below any pass break-even."
+    },
+    rainBackup: "Nara National Museum (¥700) + Todai-ji Museum + Naramachi indoor cafés (Kanakana, Asajikamado). Skip Mt Wakakusa.",
+    priority: {
+      must: "Todai-ji + Kasuga Taisha + Kofuku-ji Treasure Hall + Nakatanidou",
+      nice: "Yoshikien & Isuien gardens + Sanjo-dori shopping street",
+      skip: "Mt Wakakusa climb if knees are tired; Yoshikien if running late",
+    },
+    groupNote: "Bring all 5 passports for the Yoshikien free-entry. Deer safety: do NOT show paper maps or plastic bags to deer; do NOT approach fawns (May–July is fawn season). Buy senbei only when ready to feed; bow back to bowing deer.",
+  },
+  {
+    num: 3, date: "22 May", weekday: "Fri", city: "Kyoto",
+    theme: "Bamboo grove at the magic hour, Tenryu-ji's gardens, the Golden Pavilion",
+    base: "JR Tennoji → Osaka → Kyoto → Sagano",
+    transportShort: "ICOCA all-JR",
+    walking: "~11 km · Mod-Hi",
+    dailyCostPP: "¥9,500",
+    intro: "A Friday weekday is the least-crowded of your three Kyoto days, which matters most for Arashiyama. Get on the first morning train so you reach the bamboo grove before the bus tours arrive at 09:30.",
+    flow: [
+      { time: "06:30 – 08:00", place: "Tennoji → Saga-Arashiyama", area: "JR Yamatoji + Special Rapid + Sagano", priority: "must",
+        body: "Depart Tennoji 06:30 → JR Loop to Osaka → JR Special Rapid to Kyoto → JR Sagano Line to Saga-Arashiyama. Total ~75 min, ~¥1,010/pp. Arrive 08:00 — bamboo grove still nearly empty." },
+      { time: "08:00 – 09:30", place: "Bamboo Grove → Tenryu-ji garden", area: "Arashiyama", priority: "must",
+        body: "Bamboo Grove is free, no entry fee, no timed entry — though 2-meter woven fences now line the 500m path to prevent carving. Enter Tenryu-ji from the north gate (¥500 for the famous strolling garden, UNESCO World Heritage). The garden's borrowed-scenery view of Arashiyama mountain is the original masterpiece." },
+      { time: "09:30 – 10:30", place: "Togetsukyo + % Arabica Arashiyama", area: "Riverside", priority: "nice",
+        body: "Walk back to the iconic Togetsukyo Bridge across the Hozugawa. % Arabica Arashiyama on the south bank: matcha latte ¥600–800, plus the postcard-perfect Kyoto coffee shot. ⚠ Often a 15–30 min queue by 10 AM weekdays." },
+      { time: "11:30 – 13:00", place: "Shigetsu shojin ryori", area: "Tenryu-ji · Arashiyama", priority: "must",
+        body: "Buddhist vegetarian set inside Tenryu-ji temple grounds — ¥3,800–8,000 depending on tier. The setting (overlooking the garden in a tatami room) is what you're paying for.",
+        reservation: "📞 Phone reservation 075-882-9725 strongly recommended for groups of 5. Backup: Yudofu Sagano (¥3,800–6,000)." },
+      { time: "13:30 – 16:30", place: "Ryoan-ji → Kinkaku-ji", area: "Northwest Kyoto", priority: "must",
+        body: "Randen tram or JR back, then City Bus #59/12 north. Ryoan-ji rock garden (¥600) — the most famous karesansui in Japan, 15 stones arranged so you can never see all of them at once. Then Kinkaku-ji, the Golden Pavilion (¥500). Both verified open 9:00–17:00." },
+      { time: "17:00 – 19:00", place: "Honke Daiichi-Asahi · Kyoto ramen", area: "Kyoto Stn · Takabashi", priority: "must",
+        body: "City bus to Kyoto Station, then 5-min walk south. Kyoto's iconic 1947 tonkotsu-shoyu ramen, ¥900–1,300, hours 06:00–01:00. Queue 30–60 min at peak; arriving at 17:00 skips most of the dinner rush." },
+      { time: "19:30 – 20:30", place: "JR back to Tennoji", area: "JR Special Rapid", priority: "must",
+        body: "Special Rapid Kyoto → Osaka → Loop to Tennoji, ~45 min, ¥770/pp." },
+    ],
+    transport: [
+      { from: "Tennoji → Osaka", line: "JR Loop", time: "16 min", fare: 190, fareGroup: 950 },
+      { from: "Osaka → Kyoto", line: "JR Special Rapid", time: "28 min", fare: 580, fareGroup: 2900 },
+      { from: "Kyoto → Saga-Arashiyama", line: "JR Sagano Line", time: "15 min", fare: 240, fareGroup: 1200 },
+      { from: "Arashiyama → Ryoan-ji-michi", line: "Randen + City Bus #59", time: "20 min", fare: 250, fareGroup: 1250 },
+      { from: "Kinkaku-ji → Kyoto Stn", line: "City Bus #205", time: "35 min", fare: 230, fareGroup: 1150 },
+      { from: "Kyoto Stn → Tennoji", line: "JR Special Rapid + Loop", time: "45 min", fare: 770, fareGroup: 3850 },
+    ],
+    passDecision: {
+      headline: "ICOCA across all segments. No pass breaks even.",
+      reason: "JR backbone (Tennoji↔Kyoto + Sagano Line) plus 2 Kyoto bus rides totals ~¥2,260/pp. The closest contender — Subway & Bus 1-Day Pass — only covers Kyoto local buses (saves ~¥230) and isn't worth the swap."
+    },
+    rainBackup: "Tenryu-ji's Cloud Dragon ceiling hall (extra fee) plus indoor museums in Arashiyama. If returning Kyoto early, Kyoto Railway Museum is excellent on a wet afternoon.",
+    priority: {
+      must: "Bamboo Grove (early!) + Tenryu-ji + Kinkaku-ji + Honke Daiichi-Asahi",
+      nice: "Ryoan-ji + % Arabica + Togetsukyo Bridge",
+      skip: "Okochi-Sanso Villa, monkey park — both eat 90 minutes you'll need elsewhere",
+    },
+    groupNote: "Bamboo grove rickshaws still operate — split into rickshaw groups of 2 if anyone is tired (¥4,000–6,000 for a 30-min loop). Honke Daiichi-Asahi seats only ~20 — split 2+3 across two arrival times if peak.",
+  },
+  {
+    num: 4, date: "23 May", weekday: "Sat", city: "Kyoto",
+    theme: "Empty torii at sunrise, Uji's matcha pilgrimage, then the heart of Kyoto vintage",
+    base: "Very early JR · multi-leg",
+    transportShort: "ICOCA + Hankyu",
+    walking: "~12 km · High",
+    dailyCostPP: "¥10,500",
+    intro: "The longest, fullest day. Pre-dawn departure makes Fushimi Inari magical instead of a queue; Uji adds the most prestigious matcha lunch in Japan; afternoon delivers the densest cluster of vintage shops in Kyoto. Saturday is busy in Nishiki — eat in front of the stall, not while walking.",
+    flow: [
+      { time: "05:30 – 07:00", place: "Tennoji → Inari", area: "JR Loop + JR Nara Line", priority: "must",
+        body: "Tennoji 05:30 → JR Loop to Osaka → JR Kyoto Line to Kyoto → transfer to JR Nara Line → JR Inari ~07:00. Total ~¥920/pp." },
+      { time: "07:00 – 10:00", place: "Fushimi Inari · Senbon Torii hike", area: "Fushimi", priority: "must",
+        body: "Open 24/7, free, no timed entry. Hike the Senbon Torii to the Yotsutsuji viewpoint (~45 min up); at 7 AM the path is nearly empty and the orange tunnels glow. The mountain loop is ~5 km / 233m elevation. Inari sushi/kitsune udon at the sando approach (Nezameya, ~480 years old, ¥600–1,200)." },
+      { time: "10:30 – 13:30", place: "Uji · Byodoin + Nakamura Tokichi", area: "Uji", priority: "must",
+        body: "JR Nara Line south to Uji (¥240, ~15 min from Inari). Byodoin Phoenix Hall (¥600 + ¥300 hall) — UNESCO World Heritage; this is the temple on the ¥10 coin. Lunch at Nakamura Tokichi Honten (founded 1854, 1 min from JR Uji). ⚠ Ticketing system, 1–3 hour wait at peak — arrive at 10–11 AM, take the queue ticket, then explore Byodoin while you wait. Maruto Parfait + matcha cha-soba set, ¥1,500–2,000.",
+        reservation: "Walk-up ticket queue. Backup: Itohkyuemon Uji Honten just minutes away." },
+      { time: "14:00 – 17:00", place: "Downtown Kyoto vintage block", area: "Teramachi · Shinkyogoku", priority: "must",
+        body: "JR back to Kyoto → Karasuma Subway to Shijo (¥220). Densest vintage cluster in Kyoto: pick 4–5 from Kinji Kyoto (Teramachi flagship), Chicago Kyoto (vintage kimono floor under ¥5,000), SOU・SOU cluster (9 sister stores in one alleyway), RAGTAG Kyoto (Comme des Garçons, Issey Miyake, Yohji), 2nd Street Kyoto Kawaramachi, BIG TIME (4-floor curated), Three Star, Pigsty Kyoto." },
+      { time: "17:00 – 18:30", place: "Nishiki Market food walk", area: "Central Kyoto", priority: "must",
+        body: "Yamasho's tako-tamago (tiny stuffed octopus), Uchida pickles, Konnamonja soy donuts, Mochitsuki Daikokuya. ⚠ NO eating while walking — strictly enforced; eat in front of the stall. Most stalls close 18:00, some closed Wednesday." },
+      { time: "18:30 – 20:00", place: "Saryo Tsujiri Gion + Pontocho dinner", area: "Gion · Kawaramachi", priority: "must",
+        body: "Saryo Tsujiri Gion Honten for the tokusen parfait (¥1,200–1,800; queue 30–60 min). Then dinner at Mamehachi (Pontocho, century-old tofu+obanzai house with private rooms suiting 5) OR Tousuiro yudofu kaiseki on the Kiyamachi canal.",
+        reservation: "📞 Mamehachi & Tousuiro reservations strongly recommended via TableCheck." },
+      { time: "20:00 – 21:30", place: "Hankyu Kawaramachi → Tennoji", area: "Hankyu + JR", priority: "must",
+        body: "Hankyu Kyoto Line Kawaramachi → Osaka-Umeda (¥410, 45 min) → JR Loop to Tennoji (¥190, 16 min). ~70 min total." },
+    ],
+    transport: [
+      { from: "Tennoji → Kyoto", line: "JR Loop + Special Rapid", time: "45 min", fare: 770, fareGroup: 3850 },
+      { from: "Kyoto → Inari", line: "JR Nara Line", time: "5 min", fare: 150, fareGroup: 750 },
+      { from: "Inari → Uji", line: "JR Nara Line", time: "25 min", fare: 240, fareGroup: 1200 },
+      { from: "Uji → Kyoto", line: "JR Nara Line Rapid", time: "17 min", fare: 240, fareGroup: 1200 },
+      { from: "Kyoto → Shijo", line: "Karasuma subway", time: "4 min", fare: 220, fareGroup: 1100 },
+      { from: "Kawaramachi → Osaka-Umeda", line: "Hankyu Special Rapid", time: "45 min", fare: 410, fareGroup: 2050 },
+      { from: "Osaka → Tennoji", line: "JR Loop", time: "16 min", fare: 190, fareGroup: 950 },
+    ],
+    passDecision: {
+      headline: "ICOCA across — Hankyu return is too short to justify a Hankyu Tourist Pass.",
+      reason: "Hankyu Tourist 1-Day at ¥800/pp would only break even if you also did 2+ Hankyu rides today (you do 1 = ¥410). Keihan Sightseeing Pass would only help if you went Kyoto→Osaka via Keihan + accessed Inari via Keihan, which is slower than your JR Nara Line routing."
+    },
+    rainBackup: "Skip the upper Inari loop — do the lower torii section only (it's the photogenic one). Spend more time at Uji's covered tea shops + downtown thrifting (all indoor).",
+    priority: {
+      must: "Fushimi Inari at sunrise + Nishiki Market + downtown vintage block + Pontocho dinner",
+      nice: "Uji + Byodoin + % Arabica afternoon stop",
+      skip: "Saryo Tsujiri queue if running late — there are 7 other matcha shops in walking distance",
+    },
+    groupNote: "Pace by your slowest walker. Consider splitting into two thrifting subgroups for 90 minutes (designer-leaning vs casual-vintage) then regrouping at Nishiki at 17:00. Bring all 5 passports — RAGTAG and Komehyo do tax-free over ¥5,000.",
+  },
+  {
+    num: 5, date: "24 May", weekday: "Sun", city: "Kyoto",
+    theme: "Higashiyama all-day — Kiyomizu, Sannenzaka, Gion, Philosopher's Path",
+    base: "JR + Subway & Bus 1-Day Pass",
+    transportShort: "Pass · ¥1,100 / pp",
+    walking: "~14 km · High",
+    dailyCostPP: "¥10,000",
+    intro: "The classic Kyoto walking day. Sunday is ideal because the Tourist Express Bus (active since 1 June 2024, weekends/holidays only) connects Kyoto Station → Kiyomizu → Gion → Ginkaku-ji and is covered by the Subway & Bus 1-Day Pass. Bonus: the Kamigamo Handicrafts Market (4th Sunday, ~250 booths) is happening today.",
+    flow: [
+      { time: "06:30 – 08:00", place: "Tennoji → Kyoto · Inoda Coffee", area: "JR + Karasuma-Oike", priority: "must",
+        body: "JR to Kyoto (¥770/pp). Buy 5× Subway & Bus 1-Day Pass ¥1,100 at Kyoto Stn subway info center (¥5,500 total). Then Inoda Coffee Honten (Karasuma-Oike) — opens 7 AM, the Kyoto kissaten experience since 1940. The 'Kyo no Choshoku' breakfast set (¥1,400–1,800) is the institution's signature." },
+      { time: "09:00 – 11:30", place: "Kiyomizu-dera + Sannenzaka", area: "Higashiyama south", priority: "must",
+        body: "Tourist Express Bus → Kiyomizu-michi. Kiyomizu-dera entrance ¥500 (verified Apr 2024 fee revision, fully renovated since Dec 2020). Arrive by 09:30 to beat tour buses. Walk down Sannenzaka → Ninenzaka slope-streets — the most photographed cobblestone alley in Japan." },
+      { time: "11:30 – 12:30", place: "Yasaka Pagoda + % Arabica Higashiyama", area: "Higashiyama", priority: "must",
+        body: "The five-storey Yasaka Pagoda is the iconic Kyoto skyline shot. % Arabica Higashiyama is in the same little plaza — matcha latte ¥600–800." },
+      { time: "12:30 – 14:00", place: "Gion Karyo · machiya kaiseki lunch", area: "Gion", priority: "must",
+        body: "Accessible kaiseki in classic Gion machiya. Lunch course ¥6,000–8,500. Reservation required via TableCheck or Pocket Concierge.",
+        reservation: "📞 BOOK NOW — Gion Karyo lunch routinely sells out 1–2 weeks ahead." },
+      { time: "14:00 – 16:00", place: "Yasaka Shrine + Gion + Pass The Baton", area: "Gion", priority: "must",
+        body: "Yasaka Shrine + Maruyama Park (free). Then Gion Hanamikoji main street + Shirakawa-Minami stroll. ⚠ Do NOT enter private alleys (Kosode Koji) — ¥10,000 fine since April 2024, enforced by video. Main streets remain fine. Pass The Baton Kyoto Gion in Shirakawa is the most beautiful curated thrift+tea café in Japan." },
+      { time: "16:00 – 17:30", place: "Nanzen-ji + Philosopher's Path", area: "Higashiyama north", priority: "nice",
+        body: "Bus or 25-min walk to Nanzen-ji (free grounds + ¥600 hojo garden + iconic Meiji-era brick aqueduct). Walk Philosopher's Path north 30 min toward Ginkaku-ji." },
+      { time: "17:30 – 18:30", place: "Ginkaku-ji · Silver Pavilion", area: "Higashiyama north", priority: "nice",
+        body: "Ginkaku-ji ¥500 — last entry 5 PM, verified shokoku-ji.jp. Less golden than its sister temple but the moss garden is more meditative." },
+      { time: "19:00 – 21:00", place: "Final Kyoto dinner", area: "Pontocho · Kiyamachi", priority: "must",
+        body: "Choose Giro Giro Hitoshina punk-kaiseki (~¥4,500–6,000, cash only) OR Tousuiro yudofu kaiseki OR budget pick Menami obanzai (¥3,000–5,000, walk-in OK weekdays). Hankyu Kawaramachi → Tennoji.",
+        reservation: "📞 Giro Giro books 2–3 weeks ahead via JPNEAZY. Menami walk-in possible weekdays." },
+    ],
+    transport: [
+      { from: "Tennoji → Kyoto", line: "JR (one-way)", time: "45 min", fare: 770, fareGroup: 3850 },
+      { from: "Whole-day Kyoto", line: "Subway & Bus 1-Day Pass × 5", time: "—", fare: 1100, fareGroup: 5500 },
+      { from: "Kyoto → Tennoji", line: "JR (one-way)", time: "45 min", fare: 770, fareGroup: 3850 },
+    ],
+    passDecision: {
+      headline: "BUY 5× Subway & Bus 1-Day Pass ¥1,100. Only Kyoto day where it pays.",
+      reason: "Tourist Express Bus + 4–5 city bus rides + 1 subway hop totals ~¥1,500/pp via IC. Pass at ¥1,100 saves ~¥400/pp, plus removes fare-fumbling at every bus boarding. Buy at the Kyoto Station subway info centre on arrival."
+    },
+    rainBackup: "Cut Philosopher's Path. Spend extra time in covered Nishiki Market + Gion machiya teahouses + Kawaramachi-OPA shopping centre. Kiyomizu still works in light rain (most paths covered).",
+    priority: {
+      must: "Kiyomizu-dera + Sannenzaka/Ninenzaka + Gion + Yasaka Shrine + Gion Karyo lunch",
+      nice: "Nanzen-ji + Philosopher's Path + Ginkaku-ji + Pass The Baton",
+      skip: "Heian Shrine garden if running late",
+    },
+    groupNote: "Pace varies — split if Philosopher's Path tires people. Half can taxi cross-town to Ginkaku-ji directly (¥1,500–2,500 group fare). DO NOT photograph maiko/geisha without explicit permission anywhere in Gion — verbal warnings since 2019, fines now possible.",
+  },
+  {
+    num: 6, date: "25 May", weekday: "Mon", city: "Osaka",
+    theme: "Vintage power loop in Amerikamura, then takoyaki & okonomiyaki in Dotonbori",
+    base: "Midosuji + Enjoy Eco Card",
+    transportShort: "Pass · ¥820 / pp",
+    walking: "~10 km · Mod-Hi",
+    dailyCostPP: "¥9,000 + shopping",
+    intro: "The shopping day. Monday is the right choice — lighter than weekend crowds, most vintage shops open 11 AM-noon. Bring all 5 passports for tax-free shopping (¥5,000 minimum per shop per day, current instant-discount system valid through 31 October 2026).",
+    flow: [
+      { time: "08:30 – 11:00", place: "Tennoji → Shinsaibashi · slow start", area: "Midosuji", priority: "must",
+        body: "Saint Marc Café Tennoji MIO opens early; chocolate croissant set ¥400. Train to Shinsaibashi (¥240, 8 min). Buy 5× Osaka Metro Enjoy Eco Card ¥820 (weekday rate, verified subway.osakametro.co.jp). Coffee at 10 AM — most vintage doesn't open until 11–12." },
+      { time: "11:00 – 13:00", place: "Amerikamura vintage cluster", area: "Amerikamura", priority: "must",
+        body: "Kindal Shinsaibashi Amerikamura — 4 floors of designer 2nd-hand, up to 90% off retail on luxury (best Kindal in Japan). Then Kinji Amerikamura (mass haul) → JAM Amerikamura (American workwear, denim, military) → Pigsty Amemura (3,000+ curated items, 12:00–20:00)." },
+      { time: "13:00 – 14:30", place: "Quick takoyaki break", area: "Amemura · Dotonbori", priority: "must",
+        body: "Kogaryu in Amemura (the originator of 'amikake mayonnaise' takoyaki) OR walk to Dotonbori for Takoyaki Wanaka Sennichimae (¥650–900, opens 9:30 weekends, official takoyaki-wanaka.com)." },
+      { time: "14:30 – 17:00", place: "Big Step + Shinsaibashi vintage", area: "Shinsaibashi", priority: "must",
+        body: "Big Step complex (rest, gachapon wall, Kinji branch). Then 2nd Street Shinsaibashi Minami (one of the largest 2nd-hand stores in Kansai), RAGTAG Shinsaibashi (luxury curated — CDG, Yohji), Komehyo (authenticated luxury LV/Chanel/Hermès). Walk down Shinsaibashi-suji arcade → Dotonbori." },
+      { time: "17:00 – 18:00", place: "Aizuya · the original 1933 takoyaki", area: "Namba", priority: "must",
+        body: "Aizuya is where takoyaki was invented in 1933. No sauce — dashi-flavoured original style. Michelin Bib Gourmand. ¥380–800." },
+      { time: "18:00 – 20:00", place: "Dotonbori wander · Hozenji Yokocho", area: "Dotonbori", priority: "nice",
+        body: "Glico sign + Ebisubashi + the carved-stone alley of Hozenji Yokocho. ⚠ Kuromon Market is heavily tourist-priced now; eateries close ~20:00." },
+      { time: "19:30 – 21:30", place: "Final dinner — okonomiyaki", area: "Dotonbori", priority: "must",
+        body: "Choose: Mizuno Michelin Bib (best quality, no reservations possible, 30min–2hr queue — arrive 19:00 or 21:00) OR Chibo Dotonbori (200 seats across multiple floors, much easier for 5, no reservations at main but visit 15:00–17:00 to skip queue) OR Dotonbori Imai udon (1946, ¥1,000–2,000). ⚠ Imai closed Wed — Mon is fine." },
+    ],
+    transport: [
+      { from: "All-day Osaka Metro + bus", line: "Enjoy Eco Card weekday × 5", time: "—", fare: 820, fareGroup: 4100 },
+    ],
+    passDecision: {
+      headline: "BUY 5× Enjoy Eco Card ¥820 (weekday). Break-even at 4 metro hops, you'll do 5+.",
+      reason: "Tennoji ↔ Shinsaibashi ↔ Namba ↔ Umeda involves 5–7 hops across the day. IC pay-go would total ~¥1,200/pp; pass saves ~¥380/pp and removes fare-card fumbling. Skip Osaka Amazing Pass (¥3,800) unless adding Castle + Umeda Sky Garden + Tombori Cruise."
+    },
+    rainBackup: "Big Step + Shinsaibashi-suji arcade + Namba Parks + Namba Walks underground are all 100% covered. A wet day is actually ideal for vintage shopping here.",
+    priority: {
+      must: "Kindal + Kinji Amerikamura + Mizuno or Chibo dinner + Aizuya original takoyaki",
+      nice: "Komehyo + RAGTAG + Pigsty + Kuromon walk-through",
+      skip: "Second café stop if running long — go directly from shopping to dinner queue",
+    },
+    groupNote: "Split into 2+3 sub-groups in Amemura — meet at Big Step every 90 minutes. Bring all 5 passports for tax-free over ¥5,000 per shop. The new refund-at-airport tax-free system starts 1 Nov 2026 (after your trip) — does NOT affect you; you'll use the standard instant-discount system.",
+  },
+  {
+    num: 7, date: "26 May", weekday: "Tue", city: "KIX departure",
+    theme: "Smooth departure — Tennoji to Kansai International Airport",
+    base: "JR Haruka one-way",
+    transportShort: "Haruka · ~¥1,500 / pp",
+    walking: "Minimal",
+    dailyCostPP: "¥3,500",
+    intro: "Pre-purchase Haruka One-Way Discount Tickets via JR-WEST Online Train Reservation for reserved seats together, dedicated luggage racks, and 35-minute door-to-door from Tennoji.",
+    flow: [
+      { time: "T-3:00 hrs", place: "Final Tennoji wander + ekiben", area: "Tennoji MIO", priority: "must",
+        body: "Last-minute snacks at Tennoji MIO. Buy ekiben (rail bento) at the JR Tennoji ekiben counter for the ride if you didn't eat. Conbini onigiri also work." },
+      { time: "T-2:30 hrs", place: "JR Tennoji → Haruka boarding", area: "JR Tennoji platform", priority: "must",
+        body: "Board Haruka with reserved seats together. 35-minute ride to KIX with luggage racks at car ends. Foreign passport + Temporary Visitor visa required for the discount fare.",
+        reservation: "✓ Pre-purchase via westjr.co.jp Online Train Reservation. ⚠ Sources differ on price (¥1,300 vs ¥1,800) — verify exact 2026 Tennoji↔KIX price at purchase." },
+      { time: "T-2:00 hrs", place: "KIX terminal · check-in & immigration", area: "Kansai Airport", priority: "must",
+        body: "Check-in counter → security → immigration → last-minute Kit Kat shopping. ~2.5 hour buffer is comfortable for international flights from KIX." },
+    ],
+    transport: [
+      { from: "Tennoji → KIX", line: "JR Haruka (foreign tourist one-way)", time: "35 min", fare: 1500, fareGroup: 7500 },
+      { from: "BACKUP: Tennoji → KIX", line: "JR Kansai Airport Rapid", time: "50 min", fare: 1080, fareGroup: 5400 },
+    ],
+    passDecision: {
+      headline: "Haruka One-Way × 5 — worth ~¥1,500 over Rapid for reserved seats and luggage racks.",
+      reason: "ICOCA & Haruka set was discontinued 30 Sept 2023; Round-Trip Discount also discontinued. Buy two separate one-ways (arrival + departure). Backup is Rapid for any traveller without foreign-tourist eligibility."
+    },
+    rainBackup: "All indoor — no contingency needed.",
+    priority: {
+      must: "Reserved Haruka seats together + 2.5-hour airport buffer",
+      nice: "Last ekiben for the ride",
+      skip: "Last-minute Tennoji shopping if running late",
+    },
+    groupNote: "Tax-free purchases must remain in their sealed bags through customs. Have everyone's tax-free receipts together for the customs check on the Japan exit side.",
+  },
+];
+
+// ─────────────────────────────────────────────────────────────────────
+// PLACES — All restaurants, shops, temples with map coordinates
+// Categories: temple, restaurant, shop, viewpoint, neighborhood
+// ─────────────────────────────────────────────────────────────────────
+const PLACES = [
+  // OSAKA — Day 1 + Day 6
+  { id: "shitennoji", name: "Shitennoji Temple", category: "temple", city: "Osaka", area: "Tennoji", day: 1, lat: 34.6539, lon: 135.5168, price: "¥500–800", priority: "must",
+    note: "Japan's oldest officially-administered Buddhist temple, founded 593 CE.", url: "https://www.shitennoji.or.jp/" },
+  { id: "the-elk", name: "The Elk", category: "restaurant", city: "Osaka", area: "Q's Mall · Tennoji", day: 1, lat: 34.6480, lon: 135.5128, price: "¥1,500–2,500", priority: "nice",
+    note: "Soufflé pancakes, eggs Benedict. Walk-in.", subcat: "café" },
+  { id: "yaekatsu", name: "Yaekatsu", category: "restaurant", city: "Osaka", area: "Shinsekai · Jan-Jan Yokocho", day: 1, lat: 34.6520, lon: 135.5066, price: "¥2,000", priority: "must",
+    note: "Locals' kushikatsu favourite. ⚠ Closed Thu and 3rd Wed — May 20 IS the 3rd Wed. Verify by phone.", subcat: "kushikatsu" },
+  { id: "tsutenkaku", name: "Tsutenkaku Tower", category: "viewpoint", city: "Osaka", area: "Shinsekai", day: 1, lat: 34.6525, lon: 135.5063, price: "¥900", priority: "nice",
+    note: "Retro-Showa city view. 10:00–20:00." },
+  { id: "harukas", name: "Abeno Harukas 300", category: "viewpoint", city: "Osaka", area: "Abeno", day: 1, lat: 34.6457, lon: 135.5135, price: "¥2,000", priority: "nice",
+    note: "Japan's tallest skyscraper, 300m. 60th-floor observatory 9:00–22:00.", url: "https://www.abenoharukas-300.jp/en/" },
+  { id: "kinryu", name: "Kinryu Ramen", category: "restaurant", city: "Osaka", area: "Dotonbori", day: 1, lat: 34.6688, lon: 135.5018, price: "¥800–1,200", priority: "nice",
+    note: "Open 24/7. Green-dragon storefront, self-serve kimchi.", subcat: "ramen" },
+  { id: "saint-marc", name: "Saint Marc Café", category: "restaurant", city: "Osaka", area: "Tennoji MIO 2F", day: 6, lat: 34.6477, lon: 135.5135, price: "¥400", priority: "nice",
+    note: "Choco croissant + coffee. Walk-in early.", subcat: "café" },
+  { id: "kindal", name: "Kindal Shinsaibashi Amerikamura", category: "shop", city: "Osaka", area: "Amerikamura", day: 6, lat: 34.6730, lon: 135.4982, price: "¥¥¥–¥¥¥¥", priority: "must",
+    note: "4 floors designer 2nd-hand. Up to 90% off LV/Chanel. English staff.", subcat: "vintage", url: "https://kind.jp/" },
+  { id: "kinji-osaka", name: "Kinji Amerikamura", category: "shop", city: "Osaka", area: "Amerikamura", day: 6, lat: 34.6735, lon: 135.4985, price: "¥¥", priority: "must",
+    note: "Biggest single haul-shop in Amemura. Mass vintage incl. luxury.", subcat: "vintage" },
+  { id: "jam", name: "JAM Amerikamura", category: "shop", city: "Osaka", area: "Amerikamura", day: 6, lat: 34.6732, lon: 135.4980, price: "¥¥–¥¥¥", priority: "nice",
+    note: "8,000 items. Levi's, Carhartt, military. Men-leaning.", subcat: "vintage" },
+  { id: "pigsty-osaka", name: "Pigsty Amemura", category: "shop", city: "Osaka", area: "Amerikamura", day: 6, lat: 34.6728, lon: 135.4984, price: "¥¥–¥¥¥¥", priority: "nice",
+    note: "3,000+ items. US warehouse-sourced. 30s–80s curated. 12:00–20:00.", subcat: "vintage" },
+  { id: "wanaka", name: "Takoyaki Wanaka Sennichimae", category: "restaurant", city: "Osaka", area: "Namba", day: 6, lat: 34.6664, lon: 135.5024, price: "¥650–900", priority: "must",
+    note: "Opens 9:30 weekends.", subcat: "takoyaki", url: "https://takoyaki-wanaka.com/" },
+  { id: "ragtag-osaka", name: "RAGTAG Shinsaibashi", category: "shop", city: "Osaka", area: "Shinsaibashi", day: 6, lat: 34.6720, lon: 135.5005, price: "¥¥¥–¥¥¥¥", priority: "nice",
+    note: "5,000+ brands. Designer 2nd-hand. Staff styling.", subcat: "vintage", url: "https://www.ragtag.jp/" },
+  { id: "komehyo", name: "Komehyo Shinsaibashi", category: "shop", city: "Osaka", area: "Shinsaibashi", day: 6, lat: 34.6725, lon: 135.5008, price: "¥¥¥¥", priority: "nice",
+    note: "Most-trusted luxury resale in Japan. Authenticated LV/Chanel/Hermès." , subcat: "luxury", url: "https://www.komehyo.co.jp/" },
+  { id: "2nd-street", name: "2nd Street Shinsaibashi Minami", category: "shop", city: "Osaka", area: "Shinsaibashi", day: 6, lat: 34.6718, lon: 135.5011, price: "¥¥–¥¥¥", priority: "nice",
+    note: "One of the largest 2nd-hand stores in Kansai.", subcat: "vintage" },
+  { id: "aizuya", name: "Aizuya", category: "restaurant", city: "Osaka", area: "Namba", day: 6, lat: 34.6655, lon: 135.5036, price: "¥380–800", priority: "must",
+    note: "Where takoyaki was invented in 1933. Dashi-flavoured original. Michelin Bib Gourmand.", subcat: "takoyaki", url: "https://aiduya.com/" },
+  { id: "mizuno", name: "Mizuno Okonomiyaki", category: "restaurant", city: "Osaka", area: "Dotonbori", day: 6, lat: 34.6685, lon: 135.5015, price: "¥1,400–2,500", priority: "must",
+    note: "Michelin Bib Gourmand. 30min–2hr queue — arrive 19:00 or 21:00.", subcat: "okonomiyaki", url: "https://web.mizuno-osaka.com/" },
+  { id: "chibo", name: "Chibo Dotonbori", category: "restaurant", city: "Osaka", area: "Dotonbori", day: 6, lat: 34.6688, lon: 135.5008, price: "¥1,400–2,500", priority: "nice",
+    note: "200 seats. Easier for groups of 5. Visit 15:00–17:00 to skip queue.", subcat: "okonomiyaki" },
+  { id: "imai", name: "Dotonbori Imai", category: "restaurant", city: "Osaka", area: "Dotonbori", day: 6, lat: 34.6690, lon: 135.5012, price: "¥1,000–2,000", priority: "nice",
+    note: "Calm udon oasis since 1946. ⚠ Closed Wed.", subcat: "udon" },
+  { id: "hozenji", name: "Hozenji Yokocho", category: "neighborhood", city: "Osaka", area: "Dotonbori", day: 6, lat: 34.6678, lon: 135.5022, price: "free", priority: "nice",
+    note: "Carved-stone alley. Calmest spot in Dotonbori." },
+
+  // NARA — Day 2
+  { id: "kofukuji", name: "Kofuku-ji · National Treasure Hall", category: "temple", city: "Nara", area: "Nara Park · west", day: 2, lat: 34.6831, lon: 135.8323, price: "¥900", priority: "must",
+    note: "Houses the Ashura statue. ⚠ 5-storey pagoda scaffolded through Mar 2034." },
+  { id: "yoshikien", name: "Yoshikien Garden", category: "temple", city: "Nara", area: "Nara Park", day: 2, lat: 34.6852, lon: 135.8366, price: "¥250 (FREE foreign passport)", priority: "nice",
+    note: "Bring all 5 passports for free entry." },
+  { id: "isuien", name: "Isuien Garden", category: "temple", city: "Nara", area: "Nara Park", day: 2, lat: 34.6855, lon: 135.8358, price: "¥1,200", priority: "nice",
+    note: "Borrowed-scenery view of Todai-ji's Nandaimon gate." },
+  { id: "todaiji", name: "Todai-ji · Daibutsuden", category: "temple", city: "Nara", area: "Nara Park · north", day: 2, lat: 34.6890, lon: 135.8398, price: "¥800", priority: "must",
+    note: "Bronze Great Buddha. Largest wooden building in the world. Opens 7:30.", url: "https://narashikanko.or.jp/en/spot/temple/todaiji/" },
+  { id: "shizuka", name: "Shizuka Koen-ten", category: "restaurant", city: "Nara", area: "Nara Park edge", day: 2, lat: 34.6830, lon: 135.8350, price: "¥1,500–2,200", priority: "must",
+    note: "Signature 7-ingredient kamameshi. Walk-in queue 30–60 min at peak.", subcat: "kamameshi" },
+  { id: "kasuga", name: "Kasuga Taisha", category: "temple", city: "Nara", area: "Nara Park · east", day: 2, lat: 34.6816, lon: 135.8483, price: "free / ¥700 inner", priority: "must",
+    note: "Lantern-lined sacred forest path. Inner cloister bronze-lantern hall ¥700." },
+  { id: "nakatanidou", name: "Nakatanidou", category: "restaurant", city: "Nara", area: "Sanjo-dori", day: 2, lat: 34.6815, lon: 135.8266, price: "¥200/piece (cash)", priority: "must",
+    note: "Famous high-speed mochi-pounding demo. Yomogi mochi ¥200 cash only.", subcat: "mochi", url: "https://www.nakatanidou.jp/" },
+  { id: "naramachi", name: "Naramachi", category: "neighborhood", city: "Nara", area: "Naramachi", day: 2, lat: 34.6789, lon: 135.8326, price: "free", priority: "nice",
+    note: "Edo-era machiya merchant quarter." },
+
+  // KYOTO — Day 3 (Arashiyama + NW)
+  { id: "bamboo", name: "Arashiyama Bamboo Grove", category: "viewpoint", city: "Kyoto", area: "Arashiyama", day: 3, lat: 35.0170, lon: 135.6717, price: "free", priority: "must",
+    note: "Free, no entry fee. Arrive by 08:00 to avoid crowds.", url: "https://www.kyoto-arashiyama.com/" },
+  { id: "tenryuji", name: "Tenryu-ji", category: "temple", city: "Kyoto", area: "Arashiyama", day: 3, lat: 35.0156, lon: 135.6740, price: "¥500", priority: "must",
+    note: "UNESCO World Heritage. Borrowed-scenery garden masterpiece.", url: "https://www.tenryuji.com/en/" },
+  { id: "togetsukyo", name: "Togetsukyo Bridge + % Arabica", category: "viewpoint", city: "Kyoto", area: "Arashiyama riverside", day: 3, lat: 35.0133, lon: 135.6770, price: "¥600–800 coffee", priority: "nice",
+    note: "Iconic bridge across Hozugawa. % Arabica matcha latte ¥600–800." },
+  { id: "shigetsu", name: "Shigetsu (in Tenryu-ji)", category: "restaurant", city: "Kyoto", area: "Arashiyama", day: 3, lat: 35.0156, lon: 135.6740, price: "¥3,800–8,000", priority: "must",
+    note: "Buddhist vegetarian set inside Tenryu-ji. 📞 075-882-9725 reservation.", subcat: "shojin" },
+  { id: "kinkakuji", name: "Kinkaku-ji (Golden Pavilion)", category: "temple", city: "Kyoto", area: "Northwest Kyoto", day: 3, lat: 35.0394, lon: 135.7292, price: "¥500", priority: "must",
+    note: "Open 9:00–17:00.", url: "https://www.shokoku-ji.jp/en/kinkakuji/" },
+  { id: "ryoanji", name: "Ryoan-ji", category: "temple", city: "Kyoto", area: "Northwest Kyoto", day: 3, lat: 35.0345, lon: 135.7184, price: "¥600", priority: "must",
+    note: "Most famous karesansui rock garden in Japan.", url: "https://www.ryoanji.jp/smph/eng/" },
+  { id: "honke", name: "Honke Daiichi-Asahi", category: "restaurant", city: "Kyoto", area: "Kyoto Stn · Takabashi", day: 3, lat: 34.9852, lon: 135.7574, price: "¥900–1,300", priority: "must",
+    note: "Iconic 1947 tonkotsu-shoyu ramen with Kujo green onions. 06:00–01:00.", subcat: "ramen", url: "https://honke-daiichiasahi.com/" },
+
+  // KYOTO — Day 4 (Inari + Uji + downtown)
+  { id: "inari", name: "Fushimi Inari Taisha", category: "temple", city: "Kyoto", area: "Fushimi", day: 4, lat: 34.9671, lon: 135.7727, price: "free", priority: "must",
+    note: "Open 24/7. Senbon Torii hike. Arrive 07:00 to beat crowds.", url: "https://inari.jp/en/" },
+  { id: "byodoin", name: "Byodoin · Phoenix Hall", category: "temple", city: "Kyoto", area: "Uji", day: 4, lat: 34.8895, lon: 135.8076, price: "¥600 + ¥300", priority: "must",
+    note: "UNESCO. The temple on the ¥10 coin.", url: "https://www.byodoin.or.jp/en/" },
+  { id: "tokichi", name: "Nakamura Tokichi Honten", category: "restaurant", city: "Kyoto", area: "Uji", day: 4, lat: 34.8918, lon: 135.8060, price: "¥1,500–2,000", priority: "must",
+    note: "Founded 1854. Ticket queue 1–3 hr. Maruto parfait + cha-soba.", subcat: "matcha", url: "https://global.tokichi.jp/" },
+  { id: "kinji-kyoto", name: "Kinji Kyoto", category: "shop", city: "Kyoto", area: "Teramachi", day: 4, lat: 35.0046, lon: 135.7660, price: "¥¥", priority: "must",
+    note: "2-floor Kyoto vintage flagship. American/European Y2K.", subcat: "vintage" },
+  { id: "chicago", name: "Chicago Kyoto", category: "shop", city: "Kyoto", area: "Shinkyogoku", day: 4, lat: 35.0052, lon: 135.7665, price: "¥", priority: "nice",
+    note: "Best affordable vintage kimono floor under ¥5,000.", subcat: "vintage" },
+  { id: "ragtag-kyoto", name: "RAGTAG Kyoto", category: "shop", city: "Kyoto", area: "Shijo", day: 4, lat: 35.0040, lon: 135.7670, price: "¥¥¥", priority: "nice",
+    note: "Comme des Garçons, Yohji, Issey Miyake at fraction of new.", subcat: "vintage", url: "https://www.ragtag.jp/" },
+  { id: "sou-sou", name: "SOU・SOU cluster", category: "shop", city: "Kyoto", area: "Nakanocho", day: 4, lat: 35.0058, lon: 135.7675, price: "¥¥¥", priority: "nice",
+    note: "9 sister stores in one alleyway. Modern Kyoto designer. Tax-free.", subcat: "designer" },
+  { id: "bigtime", name: "BIG TIME Kyoto", category: "shop", city: "Kyoto", area: "Teramachi", day: 4, lat: 35.0050, lon: 135.7657, price: "¥¥–¥¥¥", priority: "nice",
+    note: "4-floor most fashion-forward curated vintage. 60s/70s European.", subcat: "vintage" },
+  { id: "nishiki", name: "Nishiki Market", category: "neighborhood", city: "Kyoto", area: "Central Kyoto", day: 4, lat: 35.0049, lon: 135.7641, price: "varied", priority: "must",
+    note: "⚠ NO eating while walking. Eat in front of stall. Most stalls close 18:00.", url: "https://www.kyoto-nishiki.or.jp/" },
+  { id: "saryo", name: "Saryo Tsujiri Gion Honten", category: "restaurant", city: "Kyoto", area: "Gion-Shijo", day: 4, lat: 35.0035, lon: 135.7745, price: "¥1,200–1,800", priority: "nice",
+    note: "Tokusen parfait. 30–60 min queue at peak.", subcat: "matcha" },
+  { id: "mamehachi", name: "Mamehachi", category: "restaurant", city: "Kyoto", area: "Pontocho", day: 4, lat: 35.0070, lon: 135.7708, price: "¥4,000–8,000", priority: "must",
+    note: "Century-old tofu+obanzai house. Private rooms suit 5. 📞 TableCheck.", subcat: "obanzai" },
+
+  // KYOTO — Day 5 (Higashiyama)
+  { id: "inoda", name: "Inoda Coffee Honten", category: "restaurant", city: "Kyoto", area: "Karasuma-Oike", day: 5, lat: 35.0102, lon: 135.7596, price: "¥1,400–1,800", priority: "must",
+    note: "Kyoto kissaten experience since 1940. 'Kyo no Choshoku' breakfast set.", subcat: "kissaten", url: "https://www.inoda-coffee.co.jp/en/honten/" },
+  { id: "kiyomizu", name: "Kiyomizu-dera", category: "temple", city: "Kyoto", area: "Higashiyama south", day: 5, lat: 34.9949, lon: 135.7851, price: "¥500", priority: "must",
+    note: "Fully renovated since Dec 2020. Arrive by 09:30 to beat tour buses.", url: "https://www.kiyomizudera.or.jp/en/" },
+  { id: "yasaka-pagoda", name: "Yasaka Pagoda + % Arabica", category: "viewpoint", city: "Kyoto", area: "Higashiyama", day: 5, lat: 35.0001, lon: 135.7799, price: "¥600–800 coffee", priority: "must",
+    note: "Iconic Kyoto skyline shot. % Arabica matcha latte ¥600–800.", url: "https://hokanji.com/" },
+  { id: "gion-karyo", name: "Gion Karyo", category: "restaurant", city: "Kyoto", area: "Gion", day: 5, lat: 35.0038, lon: 135.7765, price: "¥6,000–8,500", priority: "must",
+    note: "📞 BOOK NOW — sells out 1–2 weeks ahead. Accessible kaiseki in machiya.", subcat: "kaiseki" },
+  { id: "yasaka", name: "Yasaka Shrine + Maruyama Park", category: "temple", city: "Kyoto", area: "Gion", day: 5, lat: 35.0036, lon: 135.7785, price: "free", priority: "must",
+    note: "Free outer grounds." },
+  { id: "gion", name: "Gion Hanamikoji", category: "neighborhood", city: "Kyoto", area: "Central Kyoto", day: 5, lat: 35.0036, lon: 135.7755, price: "free", priority: "must",
+    note: "⚠ Do NOT enter private alleys (Kosode Koji) — ¥10,000 fine since Apr 2024.", url: "https://www.gion.or.jp/en/" },
+  { id: "passthebaton", name: "Pass The Baton Gion", category: "shop", city: "Kyoto", area: "Shirakawa", day: 5, lat: 35.0050, lon: 135.7752, price: "¥¥¥", priority: "nice",
+    note: "Most aesthetically beautiful curated thrift+tea café in Japan.", subcat: "curated", url: "https://www.pass-the-baton.com/" },
+  { id: "nanzenji", name: "Nanzen-ji", category: "temple", city: "Kyoto", area: "Higashiyama north", day: 5, lat: 35.0117, lon: 135.7935, price: "free + ¥600", priority: "nice",
+    note: "Free grounds + ¥600 hojo garden + iconic Meiji-era brick aqueduct." },
+  { id: "philosopher", name: "Philosopher's Path", category: "neighborhood", city: "Kyoto", area: "Higashiyama north", day: 5, lat: 35.0240, lon: 135.7943, price: "free", priority: "nice",
+    note: "Stone path along canal between Nanzen-ji and Ginkaku-ji." },
+  { id: "ginkakuji", name: "Ginkaku-ji (Silver Pavilion)", category: "temple", city: "Kyoto", area: "Higashiyama north", day: 5, lat: 35.0270, lon: 135.7980, price: "¥500", priority: "nice",
+    note: "Last entry 5 PM. Moss garden more meditative than Kinkaku-ji.", url: "https://www.shokoku-ji.jp/en/ginkakuji/" },
+  { id: "girogiro", name: "Giro Giro Hitoshina", category: "restaurant", city: "Kyoto", area: "Kiyamachi", day: 5, lat: 35.0030, lon: 135.7700, price: "¥4,500–6,000", priority: "must",
+    note: "Punk-kaiseki. Cash only. 📞 Books 2–3 weeks ahead via JPNEAZY.", subcat: "kaiseki" },
+];
+
+// ─────────────────────────────────────────────────────────────────────
+// BUDGET — Per-person and group budget data
+// ─────────────────────────────────────────────────────────────────────
+const BUDGET = {
+  conservative: {
+    transport: 12000,
+    meals: 21000,
+    attractions: 5000,
+    shopping: 10000,
+  },
+  comfortable: {
+    transport: 13500,
+    meals: 35000,
+    attractions: 8000,
+    shopping: 30000,
+  },
+  notes: {
+    transport: "ICOCA + Subway&Bus pass + Enjoy Eco + Haruka × 2",
+    meals: "Conservative ≈ ¥3,000/day; Comfortable adds Giro Giro + Junsei",
+    attractions: "Temples, gardens, observatory; Comfortable adds Castle, Sky Garden",
+    shopping: "Soft floor for 1 piece; Comfortable for active vintage hauling",
+  },
+  thbRate: 0.20, // ~JPY → THB (mid-April 2026)
+  travellers: 5,
+};
+
+// Transport by day for breakdowns
+const TRANSPORT_TOTALS = [
+  { day: "May 19", strategy: "Haruka One-Way KIX → Tennoji", costGroup: "¥6,500–9,000", costMid: 7750 },
+  { day: "May 20", strategy: "ICOCA pay-as-you-go", costGroup: "¥2,100", costMid: 2100 },
+  { day: "May 21", strategy: "JR Tennoji ↔ Nara round trip", costGroup: "¥5,100", costMid: 5100 },
+  { day: "May 22", strategy: "JR + Kyoto local buses", costGroup: "¥11,300", costMid: 11300 },
+  { day: "May 23", strategy: "JR + Kyoto Subway + Hankyu", costGroup: "¥11,100", costMid: 11100 },
+  { day: "May 24", strategy: "JR + Subway & Bus 1-Day Pass × 5", costGroup: "¥13,200", costMid: 13200 },
+  { day: "May 25", strategy: "Enjoy Eco Card × 5", costGroup: "¥4,100", costMid: 4100 },
+  { day: "May 26", strategy: "Haruka One-Way Tennoji → KIX", costGroup: "¥6,500–9,000", costMid: 7750 },
+];
+
+// Reservation checklist
+const RESERVATIONS = [
+  { name: "Gion Karyo lunch", day: 5, urgent: true, channel: "TableCheck or Pocket Concierge", note: "Sells out 1–2 weeks ahead" },
+  { name: "Giro Giro Hitoshina", day: 5, urgent: true, channel: "JPNEAZY or phone", note: "Cash only, very popular" },
+  { name: "Shigetsu (Tenryu-ji)", day: 3, urgent: true, channel: "Phone 075-882-9725", note: "Group of 5 strongly advised" },
+  { name: "Mamehachi or Tousuiro", day: 4, urgent: true, channel: "TableCheck", note: "Pontocho dinner" },
+  { name: "Junsei yudofu", day: null, urgent: false, channel: "tablecheck.com", note: "If upgrading" },
+  { name: "Haruka One-Way × 5", day: 1, urgent: false, channel: "westjr.co.jp", note: "Both KIX trips" },
+];
+
+</script>
+<script>
+// Kansai Itinerary — Application JavaScript
+// Powers tab navigation, day timeline, Leaflet map, directory filters, budget calculator
+
+(function () {
+  "use strict";
+
+  // ════════════════════════════════════════════════════════════════
+  // UTILITY: format money
+  // ════════════════════════════════════════════════════════════════
+  const yen = n => "¥" + Math.round(n).toLocaleString("en-US");
+  const thb = n => "≈ ฿" + Math.round(n * BUDGET.thbRate).toLocaleString("en-US");
+
+  // ════════════════════════════════════════════════════════════════
+  // TAB NAVIGATION
+  // ════════════════════════════════════════════════════════════════
+  let leafletMapInstance = null; // need to invalidate size when shown
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + target));
+      // Leaflet needs an invalidateSize call after becoming visible
+      if (target === "map" && leafletMapInstance) {
+        setTimeout(() => leafletMapInstance.invalidateSize(), 60);
+      }
+      // Scroll to top of panel
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════
+  // HOME PANEL — overview cards
+  // ════════════════════════════════════════════════════════════════
+  document.getElementById("trip-concept").textContent = TRIP.concept;
+
+  const overviewGrid = document.getElementById("day-overview-grid");
+  DAYS.forEach(d => {
+    const card = document.createElement("div");
+    card.className = "place-card cat-temple";
+    card.style.borderLeftColor = d.city === "Osaka" ? "var(--vermilion)" : d.city === "Nara" ? "var(--matcha)" : d.city === "Kyoto" ? "var(--gold)" : "var(--indigo)";
+    card.innerHTML = `
+      <div class="head">
+        <div class="name">Day ${d.num} · ${d.city}</div>
+        <span class="day-pill">${d.weekday} ${d.date.replace(" May", "")}</span>
+      </div>
+      <div class="meta">
+        <span>${d.transportShort}</span>
+        <span class="sep">·</span>
+        <span>${d.walking}</span>
+        <span class="sep">·</span>
+        <span class="price">${d.dailyCostPP}/pp</span>
+      </div>
+      <div class="note">${d.theme}</div>
+      <div class="footer">
+        <a href="#" data-jump-day="${d.num}">Open day →</a>
+      </div>
+    `;
+    overviewGrid.appendChild(card);
+  });
+
+  // Wire day-jump links to switch tabs and load that day
+  overviewGrid.addEventListener("click", e => {
+    const link = e.target.closest("[data-jump-day]");
+    if (!link) return;
+    e.preventDefault();
+    const dayNum = parseInt(link.dataset.jumpDay, 10);
+    document.querySelector('[data-tab="timeline"]').click();
+    setTimeout(() => renderDay(dayNum), 100);
+  });
+
+  // ════════════════════════════════════════════════════════════════
+  // TIMELINE PANEL — day chips + day content
+  // ════════════════════════════════════════════════════════════════
+  const dayNav = document.getElementById("day-nav");
+  const dayContent = document.getElementById("day-content");
+
+  DAYS.forEach(d => {
+    const chip = document.createElement("button");
+    chip.className = "day-chip" + (d.num === 1 ? " active" : "");
+    chip.dataset.day = d.num;
+    chip.innerHTML = `
+      <span class="num">Day ${d.num}</span>
+      <span class="city">${d.city}</span>
+      <span class="dt">${d.weekday} ${d.date}</span>
+    `;
+    chip.addEventListener("click", () => renderDay(d.num));
+    dayNav.appendChild(chip);
+  });
+
+  function renderDay(num) {
+    const d = DAYS.find(x => x.num === num);
+    if (!d) return;
+    document.querySelectorAll(".day-chip").forEach(c => c.classList.toggle("active", parseInt(c.dataset.day, 10) === num));
+
+    const flowHtml = d.flow.map((f, i) => {
+      const priorityCls = f.priority ? f.priority + "-priority" : "";
+      const priorityTag = f.priority === "must" ? '<span class="priority-tag priority-must">Must-go</span>'
+                       : f.priority === "nice" ? '<span class="priority-tag priority-nice">Nice</span>'
+                       : f.priority === "skip" ? '<span class="priority-tag priority-skip">Optional</span>'
+                       : "";
+      const reservation = f.reservation ? `<div class="reservation">📞 ${escapeHtml(f.reservation)}</div>` : "";
+      return `
+        <article class="flow-item ${priorityCls}" data-idx="${i}">
+          <div class="flow-item-head">
+            <span class="time">${f.time}</span>
+            <span class="place">${escapeHtml(f.place)}</span>
+            <span class="area">· ${escapeHtml(f.area)}</span>
+            ${priorityTag}
+            <span class="expand-arrow">▸</span>
+          </div>
+          <div class="flow-item-body">
+            <p>${escapeHtml(f.body)}</p>
+            ${reservation}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    const transportRows = d.transport.map(t => `
+      <tr>
+        <td>${escapeHtml(t.from)}</td>
+        <td>${escapeHtml(t.line)}</td>
+        <td>${t.time}</td>
+        <td class="num">${t.fare ? yen(t.fare) : "—"}</td>
+        <td class="num">${t.fareGroup ? yen(t.fareGroup) : "—"}</td>
+      </tr>
+    `).join("");
+
+    dayContent.innerHTML = `
+      <div class="day-banner">
+        <div class="meta">Day ${d.num} · ${d.weekday} ${d.date}</div>
+        <h1>${d.city}</h1>
+        <div class="theme">${escapeHtml(d.theme)}</div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-cell"><div class="label">Base route</div><div class="value">${escapeHtml(d.base)}</div></div>
+        <div class="stat-cell"><div class="label">Transport</div><div class="value">${escapeHtml(d.transportShort)}</div></div>
+        <div class="stat-cell"><div class="label">Walking</div><div class="value">${escapeHtml(d.walking)}</div></div>
+        <div class="stat-cell"><div class="label">Cost / pp</div><div class="value">${d.dailyCostPP}</div></div>
+      </div>
+
+      <p class="day-intro">${escapeHtml(d.intro)}</p>
+
+      <h3 class="sub-h">Daily flow · tap to expand</h3>
+      <div class="flow-list">${flowHtml}</div>
+
+      <h3 class="sub-h">Transport segments</h3>
+      <table class="transport-table">
+        <thead>
+          <tr>
+            <th>From → To</th>
+            <th>Line / Operator</th>
+            <th>Time</th>
+            <th class="num">¥ / pp</th>
+            <th class="num">× 5</th>
+          </tr>
+        </thead>
+        <tbody>${transportRows}</tbody>
+      </table>
+
+      <div class="callout gold">
+        <div class="label">💴 Pass decision</div>
+        <h4>${escapeHtml(d.passDecision.headline)}</h4>
+        <p><em>${escapeHtml(d.passDecision.reason)}</em></p>
+      </div>
+
+      <div class="callout-grid">
+        <div class="callout matcha">
+          <div class="label">☔ Rain backup</div>
+          <p>${escapeHtml(d.rainBackup)}</p>
+        </div>
+        <div class="callout vermilion">
+          <div class="label">★ Priority ranking</div>
+          <p><strong>Must-go:</strong> ${escapeHtml(d.priority.must)}</p>
+          <p><strong>Nice:</strong> ${escapeHtml(d.priority.nice)}</p>
+          <p><strong>Skip if tired:</strong> ${escapeHtml(d.priority.skip)}</p>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div class="callout cream">
+          <div class="label">Group of 5 — practical notes</div>
+          <p><em>${escapeHtml(d.groupNote)}</em></p>
+        </div>
+      </div>
+    `;
+
+    // Attach expand handlers
+    dayContent.querySelectorAll(".flow-item-head").forEach(head => {
+      head.addEventListener("click", () => {
+        head.parentElement.classList.toggle("expanded");
+      });
+    });
+
+    // Auto-expand the first must-priority item
+    const firstMust = dayContent.querySelector(".flow-item.must-priority");
+    if (firstMust) firstMust.classList.add("expanded");
+  }
+
+  // Initial render
+  renderDay(1);
+
+  // ════════════════════════════════════════════════════════════════
+  // MAP PANEL — Leaflet map with day + category filters
+  // ════════════════════════════════════════════════════════════════
+  let activeMapDays = new Set([1, 2, 3, 4, 5, 6]);
+  let activeMapCats = new Set(["temple", "restaurant", "shop", "viewpoint", "neighborhood"]);
+  const markers = {};
+
+  // Build day filters
+  const dayFilters = document.getElementById("map-day-filters");
+  [1, 2, 3, 4, 5, 6].forEach(n => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn active";
+    btn.textContent = `Day ${n}`;
+    btn.dataset.day = n;
+    btn.addEventListener("click", () => toggleDayFilter(n, btn));
+    dayFilters.appendChild(btn);
+  });
+  // "All" toggle
+  const allDaysBtn = document.createElement("button");
+  allDaysBtn.className = "filter-btn";
+  allDaysBtn.textContent = "All / None";
+  allDaysBtn.addEventListener("click", () => {
+    if (activeMapDays.size === 6) {
+      activeMapDays.clear();
+      dayFilters.querySelectorAll("[data-day]").forEach(b => b.classList.remove("active"));
+    } else {
+      activeMapDays = new Set([1, 2, 3, 4, 5, 6]);
+      dayFilters.querySelectorAll("[data-day]").forEach(b => b.classList.add("active"));
+    }
+    refreshMapMarkers();
+  });
+  dayFilters.appendChild(allDaysBtn);
+
+  // Build category filters
+  const catFilters = document.getElementById("map-cat-filters");
+  const cats = [
+    { key: "temple", label: "Temples" },
+    { key: "restaurant", label: "Food" },
+    { key: "shop", label: "Shops" },
+    { key: "viewpoint", label: "Views" },
+    { key: "neighborhood", label: "Areas" },
+  ];
+  cats.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "filter-btn active";
+    btn.textContent = c.label;
+    btn.dataset.cat = c.key;
+    btn.addEventListener("click", () => {
+      if (activeMapCats.has(c.key)) {
+        activeMapCats.delete(c.key);
+        btn.classList.remove("active");
+      } else {
+        activeMapCats.add(c.key);
+        btn.classList.add("active");
+      }
+      refreshMapMarkers();
+    });
+    catFilters.appendChild(btn);
+  });
+
+  function toggleDayFilter(day, btn) {
+    if (activeMapDays.has(day)) {
+      activeMapDays.delete(day);
+      btn.classList.remove("active");
+    } else {
+      activeMapDays.add(day);
+      btn.classList.add("active");
+    }
+    refreshMapMarkers();
+  }
+
+  // Initialize Leaflet map — centered on Osaka/Kyoto area
+  const map = L.map("map", { zoomControl: true, scrollWheelZoom: true }).setView([34.83, 135.65], 9);
+  leafletMapInstance = map;
+
+  // Cartodb Positron tile layer — clean, editorial-feeling neutral basemap
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: "© OpenStreetMap · © CARTO",
+    subdomains: "abcd",
+    maxZoom: 19,
+  }).addTo(map);
+
+  // Build markers for every place
+  PLACES.forEach(p => {
+    const icon = L.divIcon({
+      className: "",
+      html: `<div class="kansai-marker cat-${p.category}">${p.day}</div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
+    });
+    const m = L.marker([p.lat, p.lon], { icon });
+    const url = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Official site →</a>` : "";
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+    m.bindPopup(`
+      <div class="popup-name">${escapeHtml(p.name)}</div>
+      <div class="popup-meta">
+        <span class="popup-day-tag">Day ${p.day}</span>
+        ${escapeHtml(p.city)} · ${escapeHtml(p.area)}
+      </div>
+      <div class="popup-note">${escapeHtml(p.note)}</div>
+      <div class="popup-price">${escapeHtml(p.price)}</div>
+      <div style="margin-top: 8px;">
+        <a href="${mapsUrl}" target="_blank" rel="noopener">Google Maps →</a>
+        ${url ? "<br>" + url : ""}
+      </div>
+    `);
+    markers[p.id] = { marker: m, place: p };
+    m.addTo(map);
+  });
+
+  function refreshMapMarkers() {
+    Object.values(markers).forEach(({ marker, place }) => {
+      const visible = activeMapDays.has(place.day) && activeMapCats.has(place.category);
+      if (visible && !map.hasLayer(marker)) marker.addTo(map);
+      else if (!visible && map.hasLayer(marker)) map.removeLayer(marker);
+    });
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  // DIRECTORY PANEL — searchable, filterable card grid
+  // ════════════════════════════════════════════════════════════════
+  const dirGrid = document.getElementById("dir-grid");
+  const dirMeta = document.getElementById("dir-meta");
+  const searchInput = document.getElementById("dir-search");
+  const citySelect = document.getElementById("dir-city");
+  const catSelect = document.getElementById("dir-cat");
+  const prioritySelect = document.getElementById("dir-priority");
+
+  function renderDirectory() {
+    const q = searchInput.value.trim().toLowerCase();
+    const city = citySelect.value;
+    const cat = catSelect.value;
+    const priority = prioritySelect.value;
+
+    const filtered = PLACES.filter(p => {
+      if (q && !(p.name.toLowerCase().includes(q) || p.area.toLowerCase().includes(q) || (p.note || "").toLowerCase().includes(q) || (p.subcat || "").toLowerCase().includes(q))) return false;
+      if (city && p.city !== city) return false;
+      if (cat && p.category !== cat) return false;
+      if (priority && p.priority !== priority) return false;
+      return true;
+    });
+
+    dirMeta.textContent = `Showing ${filtered.length} of ${PLACES.length} places`;
+
+    dirGrid.innerHTML = filtered.map(p => {
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
+      const officialLink = p.url ? `<a href="${p.url}" target="_blank" rel="noopener">Official site</a>` : "";
+      return `
+        <div class="place-card cat-${p.category}">
+          <div class="head">
+            <div class="name">${escapeHtml(p.name)}</div>
+            <span class="day-pill">Day ${p.day}</span>
+          </div>
+          <div class="meta">
+            <span class="cat-tag">${escapeHtml(p.subcat || p.category)}</span>
+            <span>${escapeHtml(p.city)} · ${escapeHtml(p.area)}</span>
+            <span class="sep">·</span>
+            <span class="price">${escapeHtml(p.price)}</span>
+          </div>
+          <div class="note">${escapeHtml(p.note)}</div>
+          <div class="footer">
+            <a href="${mapsUrl}" target="_blank" rel="noopener">Open in Maps</a>
+            ${officialLink}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    if (!filtered.length) {
+      dirGrid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--graphite); font-style: italic;">No places match those filters. Try widening your search.</p>`;
+    }
+  }
+
+  searchInput.addEventListener("input", renderDirectory);
+  citySelect.addEventListener("change", renderDirectory);
+  catSelect.addEventListener("change", renderDirectory);
+  prioritySelect.addEventListener("change", renderDirectory);
+  renderDirectory();
+
+  // ════════════════════════════════════════════════════════════════
+  // BUDGET PANEL — toggle conservative/comfortable, person/group
+  // ════════════════════════════════════════════════════════════════
+  let budgetTier = "conservative";
+  let budgetScope = "person";
+
+  document.querySelectorAll('#tier-toggle .budget-toggle-btn').forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll('#tier-toggle .budget-toggle-btn').forEach(b => b.classList.toggle("active", b === btn));
+      budgetTier = btn.dataset.tier;
+      renderBudget();
+    });
+  });
+
+  document.querySelectorAll('#scope-toggle .budget-toggle-btn').forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll('#scope-toggle .budget-toggle-btn').forEach(b => b.classList.toggle("active", b === btn));
+      budgetScope = btn.dataset.scope;
+      renderBudget();
+    });
+  });
+
+  function renderBudget() {
+    const data = BUDGET[budgetTier];
+    const mult = budgetScope === "group" ? BUDGET.travellers : 1;
+    const totals = {
+      transport: data.transport * mult,
+      meals: data.meals * mult,
+      attractions: data.attractions * mult,
+      shopping: data.shopping * mult,
+    };
+    const grand = totals.transport + totals.meals + totals.attractions + totals.shopping;
+    const max = Math.max(...Object.values(totals));
+
+    // Summary cards
+    const summary = document.getElementById("budget-summary");
+    summary.innerHTML = `
+      <div class="budget-card">
+        <div class="label">Transport</div>
+        <div class="value">${yen(totals.transport)}</div>
+        <div class="sub">${thb(totals.transport)}</div>
+      </div>
+      <div class="budget-card">
+        <div class="label">Meals</div>
+        <div class="value">${yen(totals.meals)}</div>
+        <div class="sub">${thb(totals.meals)}</div>
+      </div>
+      <div class="budget-card">
+        <div class="label">Attractions</div>
+        <div class="value">${yen(totals.attractions)}</div>
+        <div class="sub">${thb(totals.attractions)}</div>
+      </div>
+      <div class="budget-card total">
+        <div class="label">Total ${budgetScope === "group" ? "(group)" : "(per person)"}</div>
+        <div class="value">${yen(grand)}</div>
+        <div class="sub">${thb(grand)}</div>
+      </div>
+    `;
+
+    // Breakdown bars
+    const breakdown = document.getElementById("budget-breakdown");
+    breakdown.innerHTML = `
+      <h3>Breakdown — ${budgetTier === "conservative" ? "Conservative" : "Comfortable"} · ${budgetScope === "group" ? "Group of 5" : "Per person"}</h3>
+      ${barRow("Transport", totals.transport, max, "transport", BUDGET.notes.transport)}
+      ${barRow("Meals", totals.meals, max, "meals", BUDGET.notes.meals)}
+      ${barRow("Attractions", totals.attractions, max, "attractions", BUDGET.notes.attractions)}
+      ${barRow("Shopping", totals.shopping, max, "shopping", BUDGET.notes.shopping)}
+    `;
+
+    // Daily transport totals
+    const grandTransport = TRANSPORT_TOTALS.reduce((s, t) => s + t.costMid, 0);
+    const tx = document.getElementById("daily-transport");
+    tx.innerHTML = `
+      <h3>Day-by-day group transport (×5 travellers)</h3>
+      <table>
+        <thead>
+          <tr><th>Day</th><th>Strategy</th><th class="num">Group cost</th></tr>
+        </thead>
+        <tbody>
+          ${TRANSPORT_TOTALS.map(t => `
+            <tr>
+              <td>${t.day}</td>
+              <td>${escapeHtml(t.strategy)}</td>
+              <td class="num">${escapeHtml(t.costGroup)}</td>
+            </tr>
+          `).join("")}
+          <tr class="total">
+            <td>Total</td>
+            <td>ICOCA + 2 day-passes + Haruka × 2</td>
+            <td class="num">${yen(grandTransport)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  function barRow(cat, value, max, cls, note) {
+    const pct = (value / max) * 100;
+    return `
+      <div class="bar-row">
+        <div class="bar-head">
+          <span class="cat">${cat}</span>
+          <span class="val">${yen(value)} <span style="color: var(--graphite); font-weight: 400;">· ${thb(value)}</span></span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width: ${pct}%;"></div></div>
+        <div class="note">${escapeHtml(note)}</div>
+      </div>
+    `;
+  }
+
+  renderBudget();
+
+  // ════════════════════════════════════════════════════════════════
+  // UTILS
+  // ════════════════════════════════════════════════════════════════
+  function escapeHtml(s) {
+    if (typeof s !== "string") return s;
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+})();
+
+</script>
+</body>
+</html>
